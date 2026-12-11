@@ -1,8 +1,23 @@
 //! numfmt — convert numbers to/from human-readable strings.
 #![forbid(unsafe_code)]
 
+/// Suffix letters for --to=si / --to=iec (iec-i appends 'i').
+const SUFFIXES: [&str; 8] = ["K", "M", "G", "T", "P", "E", "Z", "Y"];
+
+/// Ceiling of `v` to `decimals` decimal places (away from zero for negatives
+/// handled by caller on the magnitude).
+fn ceil_to(v: f64, decimals: i32) -> f64 {
+    let m = 10f64.powi(decimals);
+    (v * m).ceil() / m
+}
+
 /// Convert number string `s` to human-readable with suffix handling.
 /// mode: "si" (1000), "iec" (1024), "iec-i" (1024 with -i suffix), "none".
+///
+/// GNU --to semantics: scale by powers of the base; print one decimal digit
+/// when the scaled magnitude is below 10, otherwise an integer — always
+/// rounding the displayed precision upward (ceiling); promote to the next
+/// suffix when rounding reaches the base.
 pub fn human(n: f64, mode: &str) -> String {
     if mode == "none" {
         return fmt_num(n);
@@ -11,24 +26,34 @@ pub fn human(n: f64, mode: &str) -> String {
     if n.abs() < base {
         return fmt_num(n);
     }
-    let suffixes_si = ["k", "M", "G", "T", "P", "E", "Z", "Y"];
-    let suffixes_iec = ["K", "M", "G", "T", "P", "E", "Z", "Y"];
+    let sign = if n < 0.0 { "-" } else { "" };
     let mut exp = 0usize;
     let mut v = n.abs();
-    while v >= base && exp < suffixes_si.len() {
+    while v >= base && exp < SUFFIXES.len() {
         v /= base;
         exp += 1;
     }
-    let suf = if mode == "iec-i" {
-        format!("{}i", suffixes_iec[exp - 1])
-    } else if mode == "iec" {
-        suffixes_iec[exp - 1].to_string()
-    } else {
-        suffixes_si[exp - 1].to_string()
-    };
-    let signed = if n < 0.0 { -1.0 } else { 1.0 };
-    let val = v * signed;
-    format!("{}{suf}", trim_num(val))
+    loop {
+        // display precision: 1 decimal below 10, integer at/above 10
+        let decimals = if v >= 10.0 { 0 } else { 1 };
+        let r = ceil_to(v, decimals);
+        if r >= base && exp < SUFFIXES.len() {
+            exp += 1;
+            v /= base;
+            continue;
+        }
+        let suf = if mode == "iec-i" {
+            format!("{}i", SUFFIXES[exp - 1])
+        } else {
+            SUFFIXES[exp - 1].to_string()
+        };
+        let out = if decimals == 0 {
+            format!("{r:.0}")
+        } else {
+            format!("{r:.1}")
+        };
+        return format!("{sign}{out}{suf}");
+    }
 }
 
 /// Parse human-readable string to number.
