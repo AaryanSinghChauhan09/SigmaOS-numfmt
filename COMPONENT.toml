@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-numfmt"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "numfmt(1)-compatible number format converter"
+upstream = []
+
+[contract]
+provides = ["numfmt"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "Maintained"
