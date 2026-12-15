@@ -483,7 +483,7 @@ fn unit_or_die(s: &str) -> u64 {
 }
 
 fn help_text() -> String {
-    format!(
+    with_translation_note_string(format!(
         concat!(
             "Usage: {} [OPTION]... [NUMBER]...\n",
             "Reformat NUMBER(s), or the numbers from standard input if none are specified.\n",
@@ -591,7 +591,19 @@ fn help_text() -> String {
         prog(),
         prog(),
         prog()
-    )
+    ))
+}
+
+/// emit_ancillary_info translation-bugs note placement.
+fn with_translation_note_string(mut s: String) -> String {
+    if !sigmaos_numfmt::lc_messages_is_en() {
+        if let Some(i) = s.find("\nFull documentation") {
+            let tail = s.split_off(i + 1);
+            s.push_str("Report any translation bugs to <https://translationproject.org/team/>\n");
+            s.push_str(&tail);
+        }
+    }
+    s
 }
 
 const VERSION: &str = "numfmt (GNU coreutils) 9.4\n\
