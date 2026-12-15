@@ -18,6 +18,10 @@ name = "numfmt"
 path = "src/main.rs"
 
 [dependencies]
+libc = "0.2"
+num-bigint = "0.5.1"
+num-integer = "0.1.47"
+num-traits = "0.2.19"
 
 [dev-dependencies]
 pretty_assertions = "1.4"
