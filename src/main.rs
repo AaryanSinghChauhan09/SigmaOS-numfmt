@@ -270,7 +270,7 @@ fn parse_args(args: &[OsString]) -> Cli {
             let lo = if matches.len() == 1 {
                 matches[0]
             } else if matches.is_empty() {
-                opt_error(&format!("unrecognized option '--{name}'"));
+                opt_error(&format!("unrecognized option '--{long}'"));
             } else if let Some(exact) = matches.iter().find(|lo| lo.name == name) {
                 exact
             } else {
