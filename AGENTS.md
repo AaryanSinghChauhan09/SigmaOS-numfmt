@@ -23,3 +23,7 @@ cargo fmt --check
 ## Component notes
 
 - numfmt(1)-compatible number format converter
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-numfmt-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
