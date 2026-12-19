@@ -1,6 +1,6 @@
 ---
 name: sigmaos-numfmt-maintenance
-description: Maintain SigmaOS-numfmt (system): numfmt(1)-compatible number format converter
+description: "Maintain SigmaOS-numfmt (system): numfmt(1)-compatible number format converter"
 ---
 
 # SigmaOS-numfmt Maintenance & Parity Skill
