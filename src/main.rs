@@ -273,6 +273,11 @@ fn parse_args(args: &[OsString]) -> Cli {
                 opt_error(&format!("unrecognized option '--{long}'"));
             } else if let Some(exact) = matches.iter().find(|lo| lo.name == name) {
                 exact
+            } else if matches
+                .iter()
+                .all(|m| m.val == matches[0].val && m.has_arg == matches[0].has_arg)
+            {
+                matches[0]
             } else {
                 let list = matches
                     .iter()
